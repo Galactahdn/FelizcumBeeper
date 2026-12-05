@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Cumpleanos, Beeper!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ink: #274272;
+      --sky-light: #d7ecff;
+      --sky-mid: #b3d8fb;
+      --sky-deep: #7cb4ef;
+      --cream: #fffdf6;
+      --cream-shade: #f2ead8;
+      --gold-warm: #ffe07d;
+      --gold-deep: #e2b444;
+      --pink-soft: #ffb7c5;
+      --coral-soft: #ff8e8e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      image-rendering: pixelated;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Pixelify Sans', monospace;
+      color: var(--ink);
+      background-color: var(--cream);
+      overflow-x: hidden;
+      position: relative;
+      user-select: none;
+    }
+
+    .font-pixel-title {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-pixel-ui {
+      font-family: 'Silkscreen', monospace;
+    }
+
+    .font-pixel-body {
+      font-family: 'Pixelify Sans', monospace;
+    }
+
+    .pixel-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      image-rendering: pixelated;
+      background-color: #fffdf6;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23cbe4fc'/%3E%3Crect x='8' y='0' width='8' height='8' fill='%23fffdf6'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23fffdf6'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23cbe4fc'/%3E%3Crect x='0' y='0' width='1' height='1' fill='%23b1d7fa'/%3E%3Crect x='8' y='8' width='1' height='1' fill='%23b1d7fa'/%3E%3C/svg%3E");
+      background-size: 96px 96px;
+      background-repeat: repeat;
+    }
+
+    .pixel-box {
+      background-color: var(--cream);
+      border: 4px solid var(--ink);
+      box-shadow:
+        0 0 0 4px var(--cream),
+        0 0 0 8px var(--ink),
+        0 12px 0 4px rgba(39, 66, 114, 0.2);
+      position: relative;
+    }
+
+    .pixel-card {
+      background-color: var(--cream);
+      border: 4px solid var(--ink);
+      box-shadow:
+        inset -4px -4px 0 0 var(--cream-shade),
+        inset 4px 4px 0 0 #ffffff,
+        0 6px 0 0 var(--ink);
+      transition: transform 0.12s steps(2), box-shadow 0.12s steps(2);
+      cursor: pointer;
+    }
+
+    .pixel-card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        inset -4px -4px 0 0 #e2effd,
+        inset 4px 4px 0 0 #ffffff,
+        0 10px 0 0 var(--ink);
+    }
+
+    .pixel-card:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset -2px -2px 0 0 var(--cream-shade),
+        0 3px 0 0 var(--ink);
+    }
+
+    .pixel-btn {
+      background-color: var(--sky-light);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow:
+        inset -3px -3px 0 0 var(--sky-deep),
+        inset 3px 3px 0 0 #ffffff,
+        0 4px 0 0 var(--ink);
+      font-family: 'Silkscreen', monospace;
+      transition: transform 0.1s steps(2), box-shadow 0.1s steps(2);
+      cursor: pointer;
+    }
+
+    .pixel-btn:hover {
+      background-color: #e8f4ff;
+      transform: translateY(-2px);
+      box-shadow:
+        inset -3px -3px 0 0 var(--sky-deep),
+        inset 3px 3px 0 0 #ffffff,
+        0 6px 0 0 var(--ink);
+    }
+
+    .pixel-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset -2px -2px 0 0 var(--sky-deep),
+        0 2px 0 0 var(--ink);
+    }
+
+    .pixel-window-bar {
+      background: repeating-linear-gradient(
+        to bottom,
+        #b3d8fb 0px,
+        #b3d8fb 4px,
+        #9ac7f6 4px,
+        #9ac7f6 8px
+      );
+      border-bottom: 4px solid var(--ink);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      animation: pixelFadeIn 0.25s steps(4) forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes pixelFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pixelBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes pixelWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-3deg) scale(1.03); }
+      75% { transform: rotate(3deg) scale(1.03); }
+    }
+
+    @keyframes pixelSparkle {
+      0%, 100% { opacity: 0.35; transform: translateY(0px); }
+      50% { opacity: 1; transform: translateY(-4px); }
+    }
+
+    @keyframes pixelDrift {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(8px); }
+    }
+
+    .animate-pixel-bob {
+      animation: pixelBob 1.8s steps(3) infinite;
+    }
+
+    .gift-trigger:hover .gift-sprite {
+      animation: pixelWiggle 0.5s steps(2) infinite;
+    }
+
+    .sparkle-1 { animation: pixelSparkle 1.4s steps(2) infinite; }
+    .sparkle-2 { animation: pixelSparkle 1.4s steps(2) 0.45s infinite; }
+    .sparkle-3 { animation: pixelSparkle 1.4s steps(2) 0.9s infinite; }
+    .cloud-drift { animation: pixelDrift 4.2s steps(4) infinite; }
+
+    .pixel-tape {
+      position: absolute;
+      width: 68px;
+      height: 18px;
+      background-color: rgba(179, 216, 251, 0.94);
+      background-image:
+        linear-gradient(90deg, rgba(39, 66, 114, 0.24) 50%, transparent 50%),
+        linear-gradient(rgba(39, 66, 114, 0.24) 50%, transparent 50%);
+      background-size: 8px 8px;
+      border: 2px solid var(--ink);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    @keyframes crankTurn {
+      0% { transform: translateY(0px); }
+      25% { transform: translateY(-6px); }
+      50% { transform: translateY(0px); }
+      75% { transform: translateY(6px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @keyframes cylinderRoll {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(1px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @keyframes noteFloat {
+      0% { opacity: 0; transform: translateY(8px); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-38px) translateX(10px); }
+    }
+
+    .music-playing .crank-handle {
+      animation: crankTurn 1.2s steps(4) infinite;
+    }
+
+    .music-playing .cylinder-pins {
+      animation: cylinderRoll 0.45s steps(2) infinite;
+    }
+
+    .music-playing .floating-note-1 {
+      animation: noteFloat 2s steps(5) infinite;
+    }
+
+    .music-playing .floating-note-2 {
+      animation: noteFloat 2s steps(5) 0.7s infinite;
+    }
+
+    .music-playing .floating-note-3 {
+      animation: noteFloat 2s steps(5) 1.35s infinite;
+    }
+
+    @keyframes bouquetSway {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(-2.5deg); }
+      70% { transform: rotate(2.5deg); }
+    }
+
+    .bouquet-swaying {
+      animation: bouquetSway 0.7s steps(3);
+    }
+
+    @keyframes pixelFlame {
+      0%, 100% { transform: scaleY(1) translateX(0); }
+      33% { transform: scaleY(1.15) translateX(-1px); }
+      66% { transform: scaleY(0.9) translateX(1px); }
+    }
+
+    .pixel-flame {
+      transform-origin: center bottom;
+      animation: pixelFlame 0.55s steps(2) infinite;
+    }
+
+    @keyframes pixelSmoke {
+      0% { opacity: 0.95; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-28px); }
+    }
+
+    .pixel-smoke {
+      animation: pixelSmoke 1.1s steps(4) forwards;
+    }
+
+    @keyframes bulbBlinkA {
+      0%, 45% { opacity: 1; transform: scale(1.06); }
+      55%, 95% { opacity: 0.25; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    @keyframes bulbBlinkB {
+      0%, 45% { opacity: 0.25; transform: scale(0.94); }
+      55%, 95% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 0.25; transform: scale(0.94); }
+    }
+
+    @keyframes bulbBlinkC {
+      0%, 25% { opacity: 0.25; }
+      35%, 75% { opacity: 1; }
+      85%, 100% { opacity: 0.25; }
+    }
+
+    .bulb-a { animation: bulbBlinkA 1.8s steps(2) infinite; }
+    .bulb-b { animation: bulbBlinkB 1.8s steps(2) infinite; }
+    .bulb-c { animation: bulbBlinkC 2.2s steps(2) infinite; }
+
+    .back-btn-fixed {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 45;
+    }
+  </style>
+</head>
+<body>
+  <div class="pixel-bg"></div>
+
+  <div class="fixed inset-0 pointer-events-none z-[-2] overflow-hidden">
+    <svg class="absolute top-6 left-5 w-28 h-16 cloud-drift" viewBox="0 0 24 14" shape-rendering="crispEdges">
+      <rect x="6" y="2" width="10" height="2" fill="#274272" />
+      <rect x="4" y="4" width="2" height="2" fill="#274272" />
+      <rect x="16" y="4" width="4" height="2" fill="#274272" />
+      <rect x="2" y="6" width="2" height="4" fill="#274272" />
+      <rect x="20" y="6" width="2" height="4" fill="#274272" />
+      <rect x="4" y="10" width="16" height="2" fill="#274272" />
+      <rect x="6" y="4" width="10" height="6" fill="#ffffff" />
+      <rect x="4" y="6" width="16" height="4" fill="#ffffff" />
+      <rect x="4" y="9" width="16" height="1" fill="#d7ecff" />
+    </svg>
+
+    <svg class="absolute top-20 right-16 w-24 h-14 cloud-drift" viewBox="0 0 24 14" shape-rendering="crispEdges">
+      <rect x="6" y="2" width="10" height="2" fill="#274272" />
+      <rect x="4" y="4" width="2" height="2" fill="#274272" />
+      <rect x="16" y="4" width="4" height="2" fill="#274272" />
+      <rect x="2" y="6" width="2" height="4" fill="#274272" />
+      <rect x="20" y="6" width="2" height="4" fill="#274272" />
+      <rect x="4" y="10" width="16" height="2" fill="#274272" />
+      <rect x="6" y="4" width="10" height="6" fill="#ffffff" />
+      <rect x="4" y="6" width="16" height="4" fill="#ffffff" />
+      <rect x="4" y="9" width="16" height="1" fill="#d7ecff" />
+    </svg>
+
+    <svg class="absolute bottom-14 left-6 w-28 h-16 cloud-drift" viewBox="0 0 24 14" shape-rendering="crispEdges">
+      <rect x="6" y="2" width="10" height="2" fill="#274272" />
+      <rect x="4" y="4" width="2" height="2" fill="#274272" />
+      <rect x="16" y="4" width="4" height="2" fill="#274272" />
+      <rect x="2" y="6" width="2" height="4" fill="#274272" />
+      <rect x="20" y="6" width="2" height="4" fill="#274272" />
+      <rect x="4" y="10" width="16" height="2" fill="#274272" />
+      <rect x="6" y="4" width="10" height="6" fill="#ffffff" />
+      <rect x="4" y="6" width="16" height="4" fill="#ffffff" />
+      <rect x="4" y="9" width="16" height="1" fill="#d7ecff" />
+    </svg>
+
+    <svg class="absolute top-8 right-7 w-10 h-10 sparkle-3" viewBox="0 0 11 10" shape-rendering="crispEdges">
+      <path d="M2 1h2v1h1v1h1V2h1V1h2v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V2h1V1z" fill="#ffb7c5" />
+      <path d="M2 0h2v1H2V0zm5 0h2v1H7V0zM1 1h1v1H1V1zm3 0h1v1H4V1zm2 0h1v1H6V1zm3 0h1v1H9V1zM0 2h1v3H0V2zm5 0h1v1H5V2zm5 0h1v3h-1V2zM1 5h1v1H1V5zm8 0h1v1H9V5zM2 6h1v1H2V6zm6 0h1v1H8V6zM3 7h1v1H3V7zm4 0h1v1H7V7zM4 8h1v1H4V8zm2 0h1v1H6V8zM5 9h1v1H5V9z" fill="#274272" />
+    </svg>
+
+    <svg class="absolute bottom-28 left-12 w-9 h-9 sparkle-2" viewBox="0 0 11 10" shape-rendering="crispEdges">
+      <path d="M2 1h2v1h1v1h1V2h1V1h2v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V2h1V1z" fill="#ff8e8e" />
+      <path d="M2 0h2v1H2V0zm5 0h2v1H7V0zM1 1h1v1H1V1zm3 0h1v1H4V1zm2 0h1v1H6V1zm3 0h1v1H9V1zM0 2h1v3H0V2zm5 0h1v1H5V2zm5 0h1v3h-1V2zM1 5h1v1H1V5zm8 0h1v1H9V5zM2 6h1v1H2V6zm6 0h1v1H8V6zM3 7h1v1H3V7zm4 0h1v1H7V7zM4 8h1v1H4V8zm2 0h1v1H6V8zM5 9h1v1H5V9z" fill="#274272" />
+    </svg>
+
+    <svg class="absolute top-1/2 right-7 w-9 h-9 sparkle-1" viewBox="0 0 9 9" shape-rendering="crispEdges">
+      <rect x="4" y="0" width="1" height="9" fill="#274272" />
+      <rect x="0" y="4" width="9" height="1" fill="#274272" />
+      <rect x="3" y="3" width="3" height="3" fill="#ffe07d" />
+      <rect x="4" y="4" width="1" height="1" fill="#fffdf6" />
+    </svg>
+
+    <svg class="absolute top-1/3 left-10 w-8 h-8 sparkle-3" viewBox="0 0 9 9" shape-rendering="crispEdges">
+      <rect x="4" y="0" width="1" height="9" fill="#274272" />
+      <rect x="0" y="4" width="9" height="1" fill="#274272" />
+      <rect x="3" y="3" width="3" height="3" fill="#ffe07d" />
+      <rect x="4" y="4" width="1" height="1" fill="#fffdf6" />
+    </svg>
+  </div>
+
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <section id="screen-landing" class="screen active flex-col items-center justify-center px-4 py-8 text-center">
+    <div class="mb-4 inline-block bg-[#fffdf6] border-4 border-[#274272] px-4 py-2 shadow-[4px_4px_0_#274272]">
+      <span class="font-pixel-ui text-xs sm:text-sm tracking-wider text-[#274272]">★ PARA TI ★</span>
+    </div>
+
+    <h1 class="font-pixel-title text-xl sm:text-3xl md:text-4xl text-[#274272] leading-relaxed mb-6 drop-shadow-[3px_3px_0_#ffffff]">
+      Feliz Cumpleanos
+    </h1>
+
+    <div
+      id="giftTrigger"
+      onclick="openGiftBox()"
+      class="gift-trigger relative my-2 cursor-pointer p-4"
+      role="button"
+      tabindex="0"
+      aria-label="Abrir caja de regalo"
+    >
+      <svg class="w-7 h-7 absolute top-2 left-2 sparkle-1" viewBox="0 0 9 9" shape-rendering="crispEdges">
+        <rect x="4" y="0" width="1" height="9" fill="#274272" />
+        <rect x="0" y="4" width="9" height="1" fill="#274272" />
+        <rect x="3" y="3" width="3" height="3" fill="#ffe07d" />
+      </svg>
+      <svg class="w-8 h-8 absolute top-4 right-1 sparkle-2" viewBox="0 0 9 9" shape-rendering="crispEdges">
+        <rect x="4" y="0" width="1" height="9" fill="#274272" />
+        <rect x="0" y="4" width="9" height="1" fill="#274272" />
+        <rect x="3" y="3" width="3" height="3" fill="#7cb4ef" />
+      </svg>
+      <svg class="w-6 h-6 absolute bottom-5 left-1 sparkle-3" viewBox="0 0 9 9" shape-rendering="crispEdges">
+        <rect x="4" y="0" width="1" height="9" fill="#274272" />
+        <rect x="0" y="4" width="9" height="1" fill="#274272" />
+        <rect x="3" y="3" width="3" height="3" fill="#ffe07d" />
+      </svg>
+
+      <svg id="giftSprite" class="gift-sprite animate-pixel-bob w-48 h-48 sm:w-56 sm:h-56 mx-auto" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <rect x="4" y="22" width="16" height="2" fill="#274272" fill-opacity="0.2" />
+
+        <rect x="6" y="2" width="4" height="1" fill="#274272" />
+        <rect x="14" y="2" width="4" height="1" fill="#274272" />
+        <rect x="5" y="3" width="1" height="3" fill="#274272" />
+        <rect x="10" y="3" width="1" height="2" fill="#274272" />
+        <rect x="13" y="3" width="1" height="2" fill="#274272" />
+        <rect x="18" y="3" width="1" height="3" fill="#274272" />
+
+        <rect x="6" y="3" width="4" height="3" fill="#7cb4ef" />
+        <rect x="14" y="3" width="4" height="3" fill="#7cb4ef" />
+        <rect x="7" y="4" width="2" height="1" fill="#ffe07d" />
+        <rect x="15" y="4" width="2" height="1" fill="#ffe07d" />
+
+        <rect x="10" y="4" width="4" height="3" fill="#e2b444" />
+        <rect x="11" y="4" width="2" height="1" fill="#274272" />
+
+        <g id="giftLidGroup" style="transition: transform 0.35s steps(4);">
+          <rect x="3" y="6" width="18" height="1" fill="#274272" />
+          <rect x="2" y="7" width="1" height="4" fill="#274272" />
+          <rect x="21" y="7" width="1" height="4" fill="#274272" />
+          <rect x="3" y="11" width="18" height="1" fill="#274272" />
+          <rect x="3" y="7" width="18" height="4" fill="#fffdf6" />
+          <rect x="3" y="10" width="18" height="1" fill="#e6dcc6" />
+          <rect x="10" y="7" width="4" height="4" fill="#7cb4ef" />
+          <rect x="10" y="7" width="1" height="4" fill="#274272" />
+          <rect x="13" y="7" width="1" height="4" fill="#274272" />
+          <rect x="11" y="8" width="2" height="2" fill="#ffe07d" />
+        </g>
+
+        <rect x="3" y="12" width="1" height="9" fill="#274272" />
+        <rect x="20" y="12" width="1" height="9" fill="#274272" />
+        <rect x="4" y="21" width="16" height="1" fill="#274272" />
+        <rect x="4" y="12" width="16" height="9" fill="#fffdf6" />
+        <rect x="4" y="12" width="16" height="1" fill="#d9ceb8" />
+        <rect x="18" y="12" width="2" height="9" fill="#efe6d3" />
+        <rect x="10" y="12" width="4" height="9" fill="#7cb4ef" />
+        <rect x="10" y="12" width="1" height="9" fill="#274272" />
+        <rect x="13" y="12" width="1" height="9" fill="#274272" />
+        <rect x="11" y="12" width="1" height="9" fill="#ffe07d" />
+      </svg>
+    </div>
+
+    <button onclick="openGiftBox()" class="pixel-btn px-6 py-3 text-base sm:text-lg mt-4">
+      ▶ Toca para abrir
+    </button>
+  </section>
+
+  <section id="screen-menu" class="screen flex-col items-center justify-center px-4 py-10">
+    <div class="text-center mb-7">
+      <h1 class="font-pixel-title text-xl sm:text-3xl text-[#274272] mb-3 drop-shadow-[3px_3px_0_#ffffff]">
+        Feliz Cumpleanos
+      </h1>
+      <p class="font-pixel-ui text-sm sm:text-base text-[#274272] bg-[#fffdf6] inline-block px-4 py-1.5 border-3 border-[#274272] shadow-[3px_3px_0_#274272]">
+        ✨ Elige una sorpresita ✨
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-5 sm:gap-7 max-w-md w-full">
+      <button onclick="navigateTo('screen-recuerdo')" class="pixel-card flex flex-col overflow-hidden text-center" aria-label="Recuerdo">
+        <div class="pixel-window-bar">
+          <span class="font-pixel-ui text-[10px] sm:text-xs font-bold">01</span>
+          <span class="w-2.5 h-2.5 bg-[#fffdf6] border-2 border-[#274272] inline-block"></span>
+        </div>
+        <div class="p-4 sm:p-5 flex-1 flex flex-col items-center justify-center">
+          <svg class="w-20 h-20 sm:w-24 sm:h-24 mb-2" viewBox="0 0 20 20" shape-rendering="crispEdges">
+            <rect x="6" y="3" width="8" height="2" fill="#274272" />
+            <rect x="2" y="5" width="16" height="11" fill="#274272" />
+            <rect x="3" y="6" width="14" height="9" fill="#b3d8fb" />
+            <rect x="3" y="6" width="14" height="2" fill="#fffdf6" />
+            <rect x="13" y="7" width="3" height="2" fill="#ffe07d" />
+            <rect x="7" y="8" width="6" height="6" fill="#274272" />
+            <rect x="8" y="9" width="4" height="4" fill="#5e90d1" />
+            <rect x="9" y="10" width="2" height="2" fill="#fffdf6" />
+          </svg>
+          <span class="font-pixel-ui text-xs sm:text-sm font-bold text-[#274272]">Recuerdo</span>
+        </div>
+      </button>
+
+      <button onclick="navigateTo('screen-musica')" class="pixel-card flex flex-col overflow-hidden text-center" aria-label="Cajita Musical">
+        <div class="pixel-window-bar">
+          <span class="font-pixel-ui text-[10px] sm:text-xs font-bold">02</span>
+          <span class="w-2.5 h-2.5 bg-[#fffdf6] border-2 border-[#274272] inline-block"></span>
+        </div>
+        <div class="p-4 sm:p-5 flex-1 flex flex-col items-center justify-center">
+          <svg class="w-20 h-20 sm:w-24 sm:h-24 mb-2" viewBox="0 0 20 20" shape-rendering="crispEdges">
+            <rect x="7" y="2" width="7" height="2" fill="#274272" />
+            <rect x="7" y="4" width="2" height="5" fill="#274272" />
+            <rect x="12" y="4" width="2" height="4" fill="#274272" />
+            <rect x="5" y="7" width="4" height="3" fill="#ff8e8e" />
+            <rect x="10" y="6" width="4" height="3" fill="#ff8e8e" />
+            <rect x="3" y="11" width="13" height="6" fill="#274272" />
+            <rect x="4" y="12" width="11" height="4" fill="#e6b88a" />
+            <rect x="6" y="13" width="7" height="2" fill="#ffe07d" />
+            <rect x="16" y="13" width="2" height="1" fill="#274272" />
+            <rect x="17" y="11" width="1" height="3" fill="#274272" />
+          </svg>
+          <span class="font-pixel-ui text-xs sm:text-sm font-bold text-[#274272]">Cajita Musical</span>
+        </div>
+      </button>
+
+      <button onclick="navigateTo('screen-flores')" class="pixel-card flex flex-col overflow-hidden text-center" aria-label="Florecitas">
+        <div class="pixel-window-bar">
+          <span class="font-pixel-ui text-[10px] sm:text-xs font-bold">03</span>
+          <span class="w-2.5 h-2.5 bg-[#fffdf6] border-2 border-[#274272] inline-block"></span>
+        </div>
+        <div class="p-4 sm:p-5 flex-1 flex flex-col items-center justify-center">
+          <svg class="w-20 h-20 sm:w-24 sm:h-24 mb-2" viewBox="0 0 20 20" shape-rendering="crispEdges">
+            <rect x="5" y="3" width="4" height="4" fill="#ff8e8e" />
+            <rect x="6" y="4" width="2" height="2" fill="#ffe07d" />
+            <rect x="11" y="3" width="4" height="4" fill="#c3a6ff" />
+            <rect x="12" y="4" width="2" height="2" fill="#fffdf6" />
+            <rect x="8" y="6" width="4" height="4" fill="#ffb7c5" />
+            <rect x="9" y="7" width="2" height="2" fill="#ffe07d" />
+            <rect x="4" y="8" width="3" height="3" fill="#77c68c" />
+            <rect x="13" y="8" width="3" height="3" fill="#77c68c" />
+            <rect x="7" y="11" width="6" height="2" fill="#f3ebd9" />
+            <rect x="8" y="13" width="4" height="3" fill="#b3d8fb" />
+            <rect x="9" y="16" width="2" height="2" fill="#274272" />
+          </svg>
+          <span class="font-pixel-ui text-xs sm:text-sm font-bold text-[#274272]">Florecitas</span>
+        </div>
+      </button>
+
+      <button onclick="navigateTo('screen-carta')" class="pixel-card flex flex-col overflow-hidden text-center" aria-label="Deseo y Carta">
+        <div class="pixel-window-bar">
+          <span class="font-pixel-ui text-[10px] sm:text-xs font-bold">04</span>
+          <span class="w-2.5 h-2.5 bg-[#fffdf6] border-2 border-[#274272] inline-block"></span>
+        </div>
+        <div class="p-4 sm:p-5 flex-1 flex flex-col items-center justify-center">
+          <svg class="w-20 h-20 sm:w-24 sm:h-24 mb-2" viewBox="0 0 20 20" shape-rendering="crispEdges">
+            <rect x="9" y="2" width="2" height="3" fill="#ffe07d" />
+            <rect x="9" y="5" width="2" height="3" fill="#ff8e8e" />
+            <rect x="4" y="8" width="12" height="3" fill="#b3d8fb" />
+            <rect x="4" y="11" width="12" height="5" fill="#fffdf6" />
+            <rect x="4" y="13" width="12" height="1" fill="#ffb7c5" />
+            <rect x="2" y="16" width="16" height="2" fill="#274272" />
+          </svg>
+          <span class="font-pixel-ui text-xs sm:text-sm font-bold text-[#274272]">Deseo y Carta</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-recuerdo" class="screen flex-col items-center justify-center px-4 py-14">
+    <div class="relative max-w-sm w-full">
+      <div class="flex items-center justify-between px-2 mb-3">
+        <span class="font-pixel-ui text-xs sm:text-sm bg-[#fffdf6] border-2 border-[#274272] px-2.5 py-1 shadow-[2px_2px_0_#274272] sparkle-1">
+          beep beep! ✨
+        </span>
+        <span class="font-pixel-ui text-xs sm:text-sm bg-[#ffe07d] border-2 border-[#274272] px-2.5 py-1 shadow-[2px_2px_0_#274272] sparkle-2">
+          ★ recuerdo ★
+        </span>
+      </div>
+
+      <div class="pixel-box p-0 bg-[#fffdf6] relative">
+        <div class="pixel-tape -top-3 -left-4 -rotate-6"></div>
+        <div class="pixel-tape -top-3 -right-4 rotate-6"></div>
+
+        <div class="pixel-window-bar">
+          <span class="font-pixel-ui text-xs font-bold tracking-wide">📷 RECUERDO</span>
+          <div class="flex gap-1.5">
+            <span class="w-3 h-3 bg-[#ffe07d] border-2 border-[#274272] inline-block"></span>
+            <span class="w-3 h-3 bg-[#ff8e8e] border-2 border-[#274272] inline-block"></span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 bg-[#fffdf6]">
+          <div class="border-4 border-[#274272] bg-[#d4967d] overflow-hidden aspect-square flex items-center justify-center relative">
+            <img
+              id="beeperPhotoImg"
+              src="https://s3.amazonaws.com/comicgeeks/characters/avatars/75066.jpg"
+              alt="Little Beeper"
+              referrerpolicy="no-referrer"
+              onerror="handleBeeperPhotoError()"
+              class="w-full h-full object-cover block"
+            />
+            <canvas id="beeperPixelCanvas" width="80" height="80" class="w-full h-full hidden"></canvas>
+          </div>
+
+          <div class="pt-4 pb-1 text-center">
+            <p class="font-pixel-title text-sm sm:text-base text-[#274272] leading-relaxed">
+              feliz compleanios beeper
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-musica" class="screen flex-col items-center justify-center px-4 py-14">
+    <div class="text-center mb-6">
+      <h2 class="font-pixel-title text-lg sm:text-2xl text-[#274272] drop-shadow-[2px_2px_0_#ffffff]">
+        Cajita Musical
+      </h2>
+    </div>
+
+    <div id="musicBoxContainer" class="pixel-box max-w-md w-full bg-[#fffdf6]">
+      <div class="pixel-window-bar">
+        <span class="font-pixel-ui text-xs font-bold">♪ CAJITA MUSICAL</span>
+        <span id="musicStatusBadge" class="font-pixel-ui text-[10px] bg-[#fffdf6] border-2 border-[#274272] px-2 py-0.5">
+          SONANDO
+        </span>
+      </div>
+
+      <div class="p-6 sm:p-8 flex flex-col items-center relative">
+        <div class="relative w-full h-14 flex items-center justify-center pointer-events-none">
+          <span class="floating-note-1 font-pixel-title text-xl text-[#ff8e8e] absolute left-1/4">♪</span>
+          <span class="floating-note-2 font-pixel-title text-2xl text-[#274272] absolute left-1/2">♫</span>
+          <span class="floating-note-3 font-pixel-title text-xl text-[#7cb4ef] absolute right-1/4">♪</span>
+        </div>
+
+        <div class="relative flex items-center justify-center my-2">
+          <svg class="w-64 h-48 sm:w-72 sm:h-52" viewBox="0 0 36 26" shape-rendering="crispEdges">
+            <rect x="6" y="1" width="20" height="9" fill="#274272" />
+            <rect x="7" y="2" width="18" height="7" fill="#b3d8fb" />
+            <rect x="8" y="3" width="16" height="5" fill="#fffdf6" />
+            <path d="M14 4h1v1h2V4h1v2h-1v1h-2V6h-1V4z" fill="#ff8e8e" />
+
+            <rect x="4" y="10" width="24" height="14" fill="#274272" />
+            <rect x="5" y="11" width="22" height="8" fill="#f2ead8" />
+            <rect x="7" y="12" width="18" height="6" fill="#274272" />
+            <rect x="8" y="13" width="16" height="4" fill="#d9ceb8" />
+
+            <rect x="9" y="13" width="14" height="3" fill="#ffe07d" />
+            <rect x="9" y="15" width="14" height="1" fill="#e2b444" />
+            <g class="cylinder-pins">
+              <rect x="10" y="13" width="1" height="1" fill="#274272" />
+              <rect x="13" y="14" width="1" height="1" fill="#274272" />
+              <rect x="16" y="13" width="1" height="1" fill="#274272" />
+              <rect x="19" y="14" width="1" height="1" fill="#274272" />
+              <rect x="21" y="13" width="1" height="1" fill="#274272" />
+            </g>
+
+            <rect x="9" y="16" width="14" height="1" fill="#7cb4ef" />
+            <rect x="10" y="16" width="1" height="1" fill="#274272" />
+            <rect x="12" y="16" width="1" height="1" fill="#274272" />
+            <rect x="14" y="16" width="1" height="1" fill="#274272" />
+            <rect x="16" y="16" width="1" height="1" fill="#274272" />
+            <rect x="18" y="16" width="1" height="1" fill="#274272" />
+            <rect x="20" y="16" width="1" height="1" fill="#274272" />
+
+            <rect x="5" y="19" width="22" height="4" fill="#ffb7c5" />
+            <rect x="5" y="22" width="22" height="1" fill="#e594a6" />
+            <rect x="15" y="20" width="2" height="2" fill="#ffe07d" />
+
+            <rect x="28" y="15" width="3" height="2" fill="#274272" />
+            <g class="crank-handle">
+              <rect x="30" y="11" width="2" height="6" fill="#e2b444" />
+              <rect x="30" y="10" width="4" height="2" fill="#274272" />
+              <rect x="31" y="10" width="2" height="1" fill="#ffe07d" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="mt-4 flex items-center gap-3">
+          <button id="toggleMusicBtn" onclick="toggleMusicBox()" class="pixel-btn px-6 py-3 text-sm sm:text-base">
+            ⏸ Pausar
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-flores" class="screen flex-col items-center justify-center px-4 py-14">
+    <h2 class="font-pixel-title text-lg sm:text-2xl text-[#274272] mb-6 text-center drop-shadow-[2px_2px_0_#ffffff]">
+      Florecitas
+    </h2>
+
+    <div
+      id="bouquetWrapper"
+      onclick="rustleBouquet()"
+      class="relative cursor-pointer p-4 sm:p-5 bg-[#fffdf6] border-4 border-[#274272] shadow-[8px_8px_0_#274272] transition-transform"
+      role="button"
+      tabindex="0"
+      aria-label="Ramo de flores"
+    >
+      <div id="petalLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+      <canvas id="bouquetCanvas" width="96" height="104" class="w-72 h-80 sm:w-80 sm:h-96 mx-auto block"></canvas>
+
+      <div class="pt-4 pb-1 text-center">
+        <p class="font-pixel-title text-sm sm:text-base text-[#274272]">
+          florcitas pa tu
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-carta" class="screen flex-col items-center justify-center px-4 py-14">
+    <div id="cakeStepA" class="flex flex-col items-center justify-center text-center max-w-md w-full">
+      <div
+        onclick="blowOutCandles()"
+        class="cursor-pointer p-4 transition-transform hover:scale-105"
+        role="button"
+        tabindex="0"
+        aria-label="Soplar velitas del pastel"
+      >
+        <svg class="w-64 h-64 sm:w-72 sm:h-72 mx-auto" viewBox="0 0 36 36" shape-rendering="crispEdges">
+          <rect x="3" y="30" width="30" height="2" fill="#274272" />
+          <rect x="5" y="29" width="26" height="1" fill="#b3d8fb" />
+
+          <rect x="6" y="20" width="24" height="9" fill="#274272" />
+          <rect x="7" y="21" width="22" height="7" fill="#fffdf6" />
+          <rect x="7" y="24" width="22" height="2" fill="#ffb7c5" />
+
+          <rect x="7" y="20" width="22" height="2" fill="#7cb4ef" />
+          <rect x="8" y="22" width="2" height="2" fill="#7cb4ef" />
+          <rect x="13" y="22" width="3" height="2" fill="#7cb4ef" />
+          <rect x="20" y="22" width="3" height="2" fill="#7cb4ef" />
+          <rect x="26" y="22" width="2" height="2" fill="#7cb4ef" />
+
+          <rect x="9" y="13" width="18" height="7" fill="#274272" />
+          <rect x="10" y="14" width="16" height="5" fill="#fffdf6" />
+          <rect x="10" y="16" width="16" height="1" fill="#ffe07d" />
+
+          <rect x="10" y="13" width="16" height="2" fill="#ffb7c5" />
+          <rect x="11" y="15" width="2" height="1" fill="#ffb7c5" />
+          <rect x="17" y="15" width="2" height="1" fill="#ffb7c5" />
+          <rect x="23" y="15" width="2" height="1" fill="#ffb7c5" />
+
+          <rect x="8" y="18" width="2" height="2" fill="#ff5c77" />
+          <rect x="8" y="17" width="2" height="1" fill="#4f9e6d" />
+          <rect x="26" y="18" width="2" height="2" fill="#ff5c77" />
+          <rect x="26" y="17" width="2" height="1" fill="#4f9e6d" />
+
+          <rect x="12" y="8" width="2" height="5" fill="#ff8e8e" />
+          <rect x="12" y="10" width="2" height="1" fill="#fffdf6" />
+          <rect x="17" y="7" width="2" height="6" fill="#ffd166" />
+          <rect x="17" y="9" width="2" height="1" fill="#fffdf6" />
+          <rect x="22" y="8" width="2" height="5" fill="#c3a6ff" />
+          <rect x="22" y="10" width="2" height="1" fill="#fffdf6" />
+
+          <g id="pixelFlames">
+            <g class="pixel-flame">
+              <rect x="12" y="4" width="2" height="3" fill="#ffe07d" />
+              <rect x="12" y="5" width="1" height="2" fill="#ff8e8e" />
+            </g>
+            <g class="pixel-flame">
+              <rect x="17" y="3" width="2" height="3" fill="#ffe07d" />
+              <rect x="17" y="4" width="1" height="2" fill="#ff8e8e" />
+            </g>
+            <g class="pixel-flame">
+              <rect x="22" y="4" width="2" height="3" fill="#ffe07d" />
+              <rect x="22" y="5" width="1" height="2" fill="#ff8e8e" />
+            </g>
+          </g>
+
+          <g id="pixelSmoke" class="hidden">
+            <g class="pixel-smoke">
+              <rect x="12" y="5" width="1" height="1" fill="#7cb4ef" />
+              <rect x="13" y="3" width="1" height="1" fill="#b3d8fb" />
+              <rect x="17" y="4" width="1" height="1" fill="#7cb4ef" />
+              <rect x="18" y="2" width="1" height="1" fill="#b3d8fb" />
+              <rect x="22" y="5" width="1" height="1" fill="#7cb4ef" />
+              <rect x="23" y="3" width="1" height="1" fill="#b3d8fb" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="pixel-box px-5 py-4 mt-2 bg-[#fffdf6]">
+        <p class="font-pixel-body text-xl sm:text-2xl font-bold text-[#274272] mb-3">
+          Pide un deseo y toca las velitas para soplar
+        </p>
+        <button onclick="blowOutCandles()" class="pixel-btn px-5 py-2.5 text-xs sm:text-sm">
+          💨 Soplar velitas
+        </button>
+      </div>
+    </div>
+
+    <div id="letterStepB" class="hidden flex-col items-center justify-center max-w-2xl w-full relative py-6">
+      <div class="w-full max-w-xl mb-3 px-2">
+        <svg class="w-full h-14 overflow-visible" viewBox="0 0 120 16" shape-rendering="crispEdges">
+          <path d="M0 3 H12 V4 H28 V5 H48 V4 H72 V5 H92 V4 H108 V3 H120" stroke="#274272" stroke-width="1.2" fill="none" />
+
+          <g class="bulb-a">
+            <rect x="10" y="4" width="2" height="2" fill="#274272" />
+            <rect x="9" y="6" width="4" height="4" fill="#ffe07d" />
+            <rect x="10" y="7" width="2" height="2" fill="#fffdf6" />
+          </g>
+
+          <g class="bulb-b">
+            <rect x="28" y="5" width="2" height="2" fill="#274272" />
+            <rect x="27" y="7" width="4" height="4" fill="#ffb7c5" />
+            <rect x="28" y="8" width="2" height="2" fill="#fffdf6" />
+          </g>
+
+          <g class="bulb-c">
+            <rect x="48" y="5" width="2" height="2" fill="#274272" />
+            <rect x="47" y="7" width="4" height="4" fill="#ff9e7d" />
+            <rect x="48" y="8" width="2" height="2" fill="#fffdf6" />
+          </g>
+
+          <g class="bulb-a">
+            <rect x="68" y="5" width="2" height="2" fill="#274272" />
+            <rect x="67" y="7" width="4" height="4" fill="#ffe07d" />
+            <rect x="68" y="8" width="2" height="2" fill="#fffdf6" />
+          </g>
+
+          <g class="bulb-b">
+            <rect x="88" y="5" width="2" height="2" fill="#274272" />
+            <rect x="87" y="7" width="4" height="4" fill="#ffb7c5" />
+            <rect x="88" y="8" width="2" height="2" fill="#fffdf6" />
+          </g>
+
+          <g class="bulb-c">
+            <rect x="106" y="4" width="2" height="2" fill="#274272" />
+            <rect x="105" y="6" width="4" height="4" fill="#ff9e7d" />
+            <rect x="106" y="7" width="2" height="2" fill="#fffdf6" />
+          </g>
+        </svg>
+      </div>
+
+      <span class="bulb-a w-3 h-3 bg-[#ffe07d] border-2 border-[#274272] absolute -left-1 sm:left-2 top-24 pointer-events-none"></span>
+      <span class="bulb-b w-3 h-3 bg-[#ffb7c5] border-2 border-[#274272] absolute -right-1 sm:right-2 top-32 pointer-events-none"></span>
+      <span class="bulb-c w-3 h-3 bg-[#ff9e7d] border-2 border-[#274272] absolute -left-1 sm:left-4 bottom-24 pointer-events-none"></span>
+      <span class="bulb-a w-3 h-3 bg-[#ffe07d] border-2 border-[#274272] absolute -right-1 sm:right-4 bottom-28 pointer-events-none"></span>
+
+      <div class="pixel-box w-full bg-[#fffdf6] relative">
+        <div class="pixel-window-bar">
+          <span class="font-pixel-ui text-xs font-bold">💌 CARTA PARA BEEPER</span>
+          <div class="flex items-center gap-1.5">
+            <span class="bulb-a w-2.5 h-2.5 bg-[#ffe07d] border border-[#274272] inline-block"></span>
+            <span class="bulb-b w-2.5 h-2.5 bg-[#ff8e8e] border border-[#274272] inline-block"></span>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-9 relative">
+          <svg class="w-12 h-12 float-right ml-3 mb-1" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="10" y="1" width="2" height="3" fill="#4f9e6d" />
+            <rect x="12" y="2" width="3" height="2" fill="#77c68c" />
+            <rect x="11" y="4" width="2" height="2" fill="#274272" />
+            <rect x="9" y="5" width="4" height="3" fill="#ff8c42" />
+            <rect x="7" y="7" width="4" height="3" fill="#ff8c42" />
+            <rect x="5" y="9" width="4" height="3" fill="#ff8c42" />
+            <rect x="3" y="11" width="3" height="2" fill="#ff8c42" />
+            <rect x="2" y="13" width="2" height="1" fill="#ff8c42" />
+            <rect x="9" y="6" width="2" height="1" fill="#d96226" />
+            <rect x="7" y="8" width="2" height="1" fill="#d96226" />
+            <rect x="5" y="10" width="2" height="1" fill="#d96226" />
+          </svg>
+
+          <p class="font-pixel-body text-xl sm:text-2xl text-[#274272] leading-relaxed whitespace-pre-line">feliz kumpleanios(no tengo la n con combrerosiok) espero que tengas un precioso dia, ah sifo un gustazo conocerte la vd, espero que este detayito te guste,, nunka cambies beeper, muak, y beso en lamollera y asi att: 🥕</p>
+        </div>
+      </div>
+
+      <div class="w-full max-w-xl mt-3 px-2">
+        <svg class="w-full h-12 overflow-visible" viewBox="0 0 120 14" shape-rendering="crispEdges">
+          <path d="M0 10 H16 V9 H36 V8 H60 V9 H84 V8 H104 V10 H120" stroke="#274272" stroke-width="1.2" fill="none" />
+          <g class="bulb-b">
+            <rect x="15" y="5" width="4" height="4" fill="#ffb7c5" />
+            <rect x="16" y="6" width="2" height="2" fill="#fffdf6" />
+          </g>
+          <g class="bulb-a">
+            <rect x="38" y="4" width="4" height="4" fill="#ffe07d" />
+            <rect x="39" y="5" width="2" height="2" fill="#fffdf6" />
+          </g>
+          <g class="bulb-c">
+            <rect x="60" y="4" width="4" height="4" fill="#ff9e7d" />
+            <rect x="61" y="5" width="2" height="2" fill="#fffdf6" />
+          </g>
+          <g class="bulb-b">
+            <rect x="82" y="4" width="4" height="4" fill="#ffb7c5" />
+            <rect x="83" y="5" width="2" height="2" fill="#fffdf6" />
+          </g>
+          <g class="bulb-a">
+            <rect x="103" y="5" width="4" height="4" fill="#ffe07d" />
+            <rect x="104" y="6" width="2" height="2" fill="#fffdf6" />
+          </g>
+        </svg>
+      </div>
+
+      <button
+        onclick="resetCakeStep()"
+        class="mt-3 font-pixel-ui text-xs text-[#274272] bg-[#fffdf6] hover:bg-[#d7ecff] border-2 border-[#274272] px-3.5 py-2 shadow-[2px_2px_0_#274272] cursor-pointer"
+      >
+        🕯️ Volver a ver el pastel
+      </button>
+    </div>
+  </section>
+
+  <button
+    id="backToMenuBtn"
+    onclick="navigateTo('screen-menu')"
+    class="pixel-btn back-btn-fixed hidden px-4 py-2.5 text-xs sm:text-sm"
+    aria-label="Volver al menu"
+  >
+    ← Volver
+  </button>
+
+  <script>
+    var currentScreen = 'screen-landing';
+
+    function handleBeeperPhotoError() {
+      var img = document.getElementById('beeperPhotoImg');
+      var canvas = document.getElementById('beeperPixelCanvas');
+      if (img) {
+        img.classList.add('hidden');
+      }
+      if (canvas) {
+        canvas.classList.remove('hidden');
+        drawBeeperPortrait();
+      }
+    }
+
+    function drawBeeperPortrait() {
+      var canvas = document.getElementById('beeperPixelCanvas');
+      if (!canvas) {
+        return;
+      }
+      var ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      var OUT = '#1f1d1b';
+      var BG_SALMON = '#d4967d';
+      var BG_SALMON_DARK = '#c4836a';
+      var BG_GREEN = '#85af62';
+      var RED = '#d14933';
+      var RED_SHADE = '#ad3724';
+      var ORANGE = '#e38756';
+      var YELLOW = '#e8df63';
+      var YELLOW_SHADE = '#d4c94e';
+      var WHITE = '#f7f5ef';
+      var EYE_SHADE = '#e3dfd3';
+      var TONGUE = '#d98a93';
+      var TONGUE_SHADE = '#ba6c75';
+      var ANTLER = '#8c6947';
+      var ANTLER_SHADE = '#6e5033';
+
+      function rect(x, y, w, h, col) {
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+      }
+
+      function circle(cx, cy, r, col) {
+        ctx.fillStyle = col;
+        for (var y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+          for (var x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+            var dx = x - cx;
+            var dy = y - cy;
+            if (dx * dx + dy * dy <= r * r) {
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+      }
+
+      function ellipse(cx, cy, rx, ry, col) {
+        ctx.fillStyle = col;
+        for (var y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+          for (var x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+            var nx = (x - cx) / rx;
+            var ny = (y - cy) / ry;
+            if (nx * nx + ny * ny <= 1) {
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+      }
+
+      function rotatedEllipse(cx, cy, rx, ry, angleDeg, col) {
+        ctx.fillStyle = col;
+        var rad = (angleDeg * Math.PI) / 180;
+        var cosA = Math.cos(rad);
+        var sinA = Math.sin(rad);
+        var maxR = Math.max(rx, ry) + 2;
+        for (var y = Math.floor(cy - maxR); y <= Math.ceil(cy + maxR); y++) {
+          for (var x = Math.floor(cx - maxR); x <= Math.ceil(cx + maxR); x++) {
+            var dx = x - cx;
+            var dy = y - cy;
+            var u = dx * cosA + dy * sinA;
+            var v = -dx * sinA + dy * cosA;
+            if ((u * u) / (rx * rx) + (v * v) / (ry * ry) <= 1) {
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+      }
+
+      rect(0, 0, 80, 80, BG_SALMON);
+      for (var y = 0; y < 80; y += 2) {
+        for (var x = (y % 4 === 0 ? 0 : 1); x < 80; x += 4) {
+          rect(x, y, 1, 1, BG_SALMON_DARK);
+        }
+      }
+
+      for (var gy = 0; gy < 22; gy++) {
+        var startX = 20 + Math.floor(gy * 2.8);
+        if (startX < 80) {
+          rect(startX, gy, 80 - startX, 1, BG_GREEN);
+          rect(startX, gy, 2, 1, OUT);
+        }
+      }
+
+      for (var i = 0; i < 18; i++) {
+        rect(35 + Math.floor(i * 0.45), 22 - i, 4, 2, OUT);
+        rect(36 + Math.floor(i * 0.45), 22 - i, 2, 1, ANTLER);
+      }
+      rect(42, 5, 5, 2, OUT);
+      rect(43, 6, 3, 1, ANTLER);
+
+      for (var j = 0; j < 19; j++) {
+        rect(43 + Math.floor(j * 0.65), 25 - j, 4, 2, OUT);
+        rect(44 + Math.floor(j * 0.65), 25 - j, 2, 1, ANTLER);
+      }
+      rect(55, 7, 5, 2, OUT);
+      rect(56, 8, 3, 1, ANTLER_SHADE);
+
+      for (var k = 0; k < 26; k++) {
+        var nx = 34 - Math.floor(k * 0.55);
+        var ny = 53 + k;
+        rect(nx, ny, 11, 2, OUT);
+        rect(nx + 1, ny, 9, 1, ORANGE);
+      }
+
+      rotatedEllipse(9, 68, 11, 8, 25, OUT);
+      rotatedEllipse(9, 68, 9.2, 6.5, 25, RED);
+      rotatedEllipse(5, 75, 10, 7, 15, OUT);
+      rotatedEllipse(5, 75, 8.2, 5.5, 15, RED_SHADE);
+
+      rotatedEllipse(15, 10, 20, 6, 18, OUT);
+      rotatedEllipse(15, 10, 18, 4.6, 18, RED);
+      rotatedEllipse(11, 18, 19, 6.8, 6, OUT);
+      rotatedEllipse(11, 18, 17, 5.2, 6, RED);
+      rotatedEllipse(15, 25, 15, 5.6, -14, OUT);
+      rotatedEllipse(15, 25, 13, 4, -14, RED_SHADE);
+
+      circle(34, 33, 15, OUT);
+      circle(34, 33, 13.5, RED);
+      circle(30, 36, 10, RED_SHADE);
+
+      rotatedEllipse(39, 34, 10, 13.5, -18, OUT);
+      rotatedEllipse(39, 34, 8.5, 12, -18, WHITE);
+      rotatedEllipse(49, 35, 9.5, 13, -14, OUT);
+      rotatedEllipse(49, 35, 8, 11.5, -14, WHITE);
+      rect(43, 28, 2, 14, EYE_SHADE);
+
+      ellipse(43, 39, 2.8, 4, OUT);
+      rect(42, 36, 1, 2, WHITE);
+
+      ellipse(49, 57, 6, 7.5, OUT);
+      ellipse(49, 57, 4.6, 6, TONGUE);
+      rect(49, 54, 1, 7, TONGUE_SHADE);
+
+      rotatedEllipse(28, 46, 13.5, 9.2, -10, OUT);
+      rotatedEllipse(28, 46, 12, 7.8, -10, YELLOW);
+      rotatedEllipse(55, 40, 13, 13.5, -15, OUT);
+      rotatedEllipse(55, 40, 11.5, 12, -15, YELLOW);
+      ellipse(41, 48, 16, 8.8, OUT);
+      ellipse(41, 48, 14.5, 7.2, YELLOW);
+
+      rotatedEllipse(55, 40, 11, 11.5, -15, YELLOW);
+      rotatedEllipse(28, 46, 11.5, 7.2, -10, YELLOW);
+      ellipse(41, 51, 12, 3, YELLOW_SHADE);
+
+      rect(27, 45, 6, 1, OUT);
+      rect(33, 46, 3, 1, OUT);
+      rect(35, 47, 1, 3, OUT);
+      rect(36, 50, 3, 1, OUT);
+      rect(39, 51, 5, 1, OUT);
+      rect(44, 50, 4, 1, OUT);
+      rect(48, 49, 3, 1, OUT);
+      rect(51, 48, 3, 1, OUT);
+      rect(54, 46, 2, 1, OUT);
+
+      rect(44, 39, 1, 4, OUT);
+      rect(45, 36, 1, 3, OUT);
+      rect(46, 34, 1, 2, OUT);
+    }
+
+    function drawBouquetCanvas() {
+      var canvas = document.getElementById('bouquetCanvas');
+      if (!canvas) {
+        return;
+      }
+      var ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, 96, 104);
+
+      var OUT = '#274272';
+      var WRAP_CREAM = '#f2ead8';
+      var WRAP_BLUE_LIGHT = '#d7ecff';
+      var WRAP_BLUE_MID = '#b3d8fb';
+      var WRAP_BLUE_DEEP = '#7cb4ef';
+      var LEAF_DARK = '#3b8257';
+      var LEAF_MID = '#5cb378';
+      var LEAF_LIGHT = '#93dfab';
+      var GOLD = '#ffe07d';
+      var GOLD_DEEP = '#d9822b';
+      var WHITE = '#fffdf6';
+
+      function rect(x, y, w, h, col) {
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+      }
+
+      function circle(cx, cy, r, col) {
+        ctx.fillStyle = col;
+        for (var y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+          for (var x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+            var dx = x - cx;
+            var dy = y - cy;
+            if (dx * dx + dy * dy <= r * r) {
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+      }
+
+      function drawRose(cx, cy, cOut, cDark, cMid, cLight, cCenter) {
+        circle(cx, cy, 8.5, cOut);
+        circle(cx, cy, 7.2, cDark);
+        circle(cx - 1, cy - 1, 5.5, cMid);
+        circle(cx + 1, cy + 1, 4.5, cLight);
+        circle(cx, cy, 2.5, cCenter);
+      }
+
+      function drawTulip(cx, cy, cOut, cDark, cMid, cLight) {
+        rect(cx - 6, cy - 4, 12, 10, cOut);
+        rect(cx - 5, cy - 7, 2, 3, cOut);
+        rect(cx - 1, cy - 7, 2, 3, cOut);
+        rect(cx + 3, cy - 7, 2, 3, cOut);
+        rect(cx - 5, cy - 4, 10, 9, cDark);
+        rect(cx - 4, cy - 6, 2, 8, cMid);
+        rect(cx + 2, cy - 6, 2, 8, cMid);
+        rect(cx - 2, cy - 5, 4, 8, cLight);
+        rect(cx - 1, cy - 3, 2, 2, GOLD);
+      }
+
+      function drawDaisy(cx, cy, cPetalOut, cPetal, cCenter) {
+        circle(cx, cy - 5, 3, cPetalOut);
+        circle(cx, cy + 5, 3, cPetalOut);
+        circle(cx - 5, cy, 3, cPetalOut);
+        circle(cx + 5, cy, 3, cPetalOut);
+        circle(cx - 3.5, cy - 3.5, 2.8, cPetalOut);
+        circle(cx + 3.5, cy - 3.5, 2.8, cPetalOut);
+        circle(cx - 3.5, cy + 3.5, 2.8, cPetalOut);
+        circle(cx + 3.5, cy + 3.5, 2.8, cPetalOut);
+
+        circle(cx, cy - 5, 2.1, cPetal);
+        circle(cx, cy + 5, 2.1, cPetal);
+        circle(cx - 5, cy, 2.1, cPetal);
+        circle(cx + 5, cy, 2.1, cPetal);
+        circle(cx - 3.5, cy - 3.5, 2, cPetal);
+        circle(cx + 3.5, cy - 3.5, 2, cPetal);
+        circle(cx - 3.5, cy + 3.5, 2, cPetal);
+        circle(cx + 3.5, cy + 3.5, 2, cPetal);
+
+        circle(cx, cy, 3, OUT);
+        circle(cx, cy, 2.1, cCenter);
+        rect(cx - 1, cy - 1, 1, 1, WHITE);
+      }
+
+      for (var wy = 44; wy <= 98; wy++) {
+        var halfW = Math.max(4, Math.floor((98 - wy) * 0.54) + 4);
+        rect(48 - halfW, wy, halfW * 2, 1, WRAP_CREAM);
+        rect(48 - halfW, wy, 2, 1, OUT);
+        rect(48 + halfW - 2, wy, 2, 1, OUT);
+      }
+      rect(18, 43, 60, 2, OUT);
+
+      circle(14, 28, 8, LEAF_DARK);
+      circle(15, 28, 6, LEAF_MID);
+      circle(16, 27, 3, LEAF_LIGHT);
+
+      circle(82, 28, 8, LEAF_DARK);
+      circle(81, 28, 6, LEAF_MID);
+      circle(80, 27, 3, LEAF_LIGHT);
+
+      circle(16, 39, 8, LEAF_DARK);
+      circle(17, 39, 6, LEAF_MID);
+      circle(80, 39, 8, LEAF_DARK);
+      circle(79, 39, 6, LEAF_MID);
+
+      circle(32, 11, 6, LEAF_DARK);
+      circle(32, 11, 4, LEAF_MID);
+      circle(64, 11, 6, LEAF_DARK);
+      circle(64, 11, 4, LEAF_MID);
+      circle(48, 8, 7, LEAF_DARK);
+      circle(48, 8, 5, LEAF_LIGHT);
+
+      drawRose(48, 17, OUT, '#c93b5b', '#ff6b8b', '#ffb0c4', GOLD);
+      drawTulip(27, 20, OUT, '#6c4db5', '#9d7fe6', '#d8c9ff');
+      drawTulip(69, 20, OUT, '#356fb8', '#6aa6eb', '#cbe4fc');
+
+      drawRose(22, 33, OUT, '#d9536f', '#ff8ba3', '#ffc7d4', WHITE);
+      drawDaisy(48, 33, OUT, '#ffd166', GOLD_DEEP);
+      drawRose(74, 33, OUT, '#d44848', '#ff7e73', '#ffbfb5', WHITE);
+
+      drawDaisy(33, 41, OUT, WHITE, GOLD);
+      drawTulip(63, 41, OUT, '#875ec9', '#b896f2', '#e7dcff');
+      drawRose(48, 44, OUT, '#e07a3d', '#ffb36b', '#ffe0b5', GOLD);
+
+      for (var fy = 46; fy <= 98; fy++) {
+        var outerHW = Math.max(4, Math.floor((98 - fy) * 0.54) + 4);
+        var centerDip = Math.floor((fy - 46) * 0.24);
+        var topLine = 46 + centerDip;
+
+        for (var fx = 48 - outerHW; fx <= 48 + outerHW; fx++) {
+          var distCenter = Math.abs(fx - 48);
+          var edgeLimit = topLine - Math.floor(distCenter * 0.22);
+          if (fy >= edgeLimit) {
+            if (fx < 48) {
+              rect(fx, fy, 1, 1, WRAP_BLUE_LIGHT);
+            } else {
+              rect(fx, fy, 1, 1, WRAP_BLUE_MID);
+            }
+          }
+        }
+        rect(48 - outerHW, fy, 2, 1, OUT);
+        rect(48 + outerHW - 2, fy, 2, 1, OUT);
+      }
+
+      for (var d = 0; d < 28; d++) {
+        rect(20 + d, 46 + Math.floor(d * 0.45), 2, 2, OUT);
+        rect(74 - d, 46 + Math.floor(d * 0.45), 2, 2, OUT);
+      }
+      rect(47, 58, 2, 40, WRAP_BLUE_DEEP);
+      rect(44, 98, 8, 2, OUT);
+
+      rect(34, 72, 28, 4, '#ff8e8e');
+      rect(34, 71, 28, 1, OUT);
+      rect(34, 76, 28, 1, OUT);
+
+      rect(32, 68, 11, 8, OUT);
+      rect(33, 69, 9, 6, '#ff6b8b');
+      rect(35, 70, 5, 4, '#ffb7c5');
+
+      rect(53, 68, 11, 8, OUT);
+      rect(54, 69, 9, 6, '#ff6b8b');
+      rect(56, 70, 5, 4, '#ffb7c5');
+
+      rect(44, 70, 8, 7, OUT);
+      rect(45, 71, 6, 5, '#c93b5b');
+      rect(46, 72, 4, 3, GOLD);
+
+      rect(38, 77, 4, 11, OUT);
+      rect(39, 77, 2, 10, '#ff8e8e');
+      rect(54, 77, 4, 11, OUT);
+      rect(55, 77, 2, 10, '#ff8e8e');
+    }
+
+    var audioCtx = null;
+    var musicPlaying = false;
+    var melodyTimer = null;
+    var noteIndex = 0;
+
+    var HAPPY_BIRTHDAY_NOTES = [
+      [261.63, 0.75],
+      [261.63, 0.25],
+      [293.66, 1.0],
+      [261.63, 1.0],
+      [349.23, 1.0],
+      [329.63, 2.0],
+
+      [261.63, 0.75],
+      [261.63, 0.25],
+      [293.66, 1.0],
+      [261.63, 1.0],
+      [392.00, 1.0],
+      [349.23, 2.0],
+
+      [261.63, 0.75],
+      [261.63, 0.25],
+      [523.25, 1.0],
+      [440.00, 1.0],
+      [349.23, 1.0],
+      [329.63, 1.0],
+      [293.66, 2.0],
+
+      [466.16, 0.75],
+      [466.16, 0.25],
+      [440.00, 1.0],
+      [349.23, 1.0],
+      [392.00, 1.0],
+      [349.23, 2.5]
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChimeSound() {
+      try {
+        ensureAudioContext();
+        var notes = [523.25, 659.25, 783.99, 1046.5];
+        for (var i = 0; i < notes.length; i++) {
+          playMusicBoxNote(notes[i], 0.6, audioCtx.currentTime + i * 0.08, 0.12);
+        }
+      } catch (e) {}
+    }
+
+    function playMusicBoxNote(freq, durationSec, startTime, volume) {
+      if (!audioCtx) {
+        return;
+      }
+      var vol = volume || 0.14;
+
+      var filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1950, startTime);
+      filter.Q.setValueAtTime(1.2, startTime);
+
+      var oscMain = audioCtx.createOscillator();
+      oscMain.type = 'sine';
+      oscMain.frequency.setValueAtTime(freq, startTime);
+
+      var oscBell = audioCtx.createOscillator();
+      oscBell.type = 'sine';
+      oscBell.frequency.setValueAtTime(freq * 2, startTime);
+
+      var mainGain = audioCtx.createGain();
+      mainGain.gain.setValueAtTime(0.0001, startTime);
+      mainGain.gain.linearRampToValueAtTime(vol, startTime + 0.025);
+      mainGain.gain.exponentialRampToValueAtTime(0.0008, startTime + durationSec + 0.75);
+
+      var bellGain = audioCtx.createGain();
+      bellGain.gain.setValueAtTime(0.0001, startTime);
+      bellGain.gain.linearRampToValueAtTime(vol * 0.22, startTime + 0.015);
+      bellGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.35);
+
+      var delay = audioCtx.createDelay();
+      delay.delayTime.setValueAtTime(0.24, startTime);
+      var delayGain = audioCtx.createGain();
+      delayGain.gain.setValueAtTime(0.18, startTime);
+
+      oscMain.connect(mainGain);
+      oscBell.connect(bellGain);
+      mainGain.connect(filter);
+      bellGain.connect(filter);
+
+      filter.connect(audioCtx.destination);
+      filter.connect(delay);
+      delay.connect(delayGain);
+      delayGain.connect(audioCtx.destination);
+
+      oscMain.start(startTime);
+      oscBell.start(startTime);
+      oscMain.stop(startTime + durationSec + 0.85);
+      oscBell.stop(startTime + durationSec + 0.85);
+    }
+
+    function scheduleNextMelodyNote() {
+      if (!musicPlaying) {
+        return;
+      }
+      ensureAudioContext();
+
+      var item = HAPPY_BIRTHDAY_NOTES[noteIndex];
+      var freq = item[0];
+      var beats = item[1];
+      var beatDuration = 0.52;
+      var noteSec = beats * beatDuration;
+
+      playMusicBoxNote(freq, noteSec, audioCtx.currentTime + 0.02, 0.14);
+
+      noteIndex = (noteIndex + 1) % HAPPY_BIRTHDAY_NOTES.length;
+      var pauseExtra = noteIndex === 0 ? 750 : 0;
+
+      melodyTimer = setTimeout(scheduleNextMelodyNote, noteSec * 1000 + pauseExtra);
+    }
+
+    function startMusicBox() {
+      if (musicPlaying) {
+        return;
+      }
+      ensureAudioContext();
+      musicPlaying = true;
+      updateMusicUI();
+      scheduleNextMelodyNote();
+    }
+
+    function stopMusicBox() {
+      musicPlaying = false;
+      if (melodyTimer) {
+        clearTimeout(melodyTimer);
+        melodyTimer = null;
+      }
+      updateMusicUI();
+    }
+
+    function toggleMusicBox() {
+      if (musicPlaying) {
+        stopMusicBox();
+      } else {
+        startMusicBox();
+      }
+    }
+
+    function updateMusicUI() {
+      var container = document.getElementById('musicBoxContainer');
+      var badge = document.getElementById('musicStatusBadge');
+      var btn = document.getElementById('toggleMusicBtn');
+
+      if (musicPlaying) {
+        container.classList.add('music-playing');
+        badge.textContent = '♪ SONANDO';
+        badge.style.backgroundColor = '#ffe07d';
+        btn.textContent = '⏸ Pausar';
+      } else {
+        container.classList.remove('music-playing');
+        badge.textContent = 'EN PAUSA';
+        badge.style.backgroundColor = '#fffdf6';
+        btn.textContent = '▶ Reproducir';
+      }
+    }
+
+    function openGiftBox() {
+      var lid = document.getElementById('giftLidGroup');
+      if (lid) {
+        lid.style.transform = 'translateY(-4px) rotate(-6deg)';
+      }
+      playChimeSound();
+      launchPixelConfetti(55);
+
+      setTimeout(function () {
+        if (lid) {
+          lid.style.transform = '';
+        }
+        navigateTo('screen-menu');
+      }, 420);
+    }
+
+    function navigateTo(targetId) {
+      if (currentScreen === 'screen-musica' && targetId !== 'screen-musica') {
+        stopMusicBox();
+      }
+
+      var screens = document.querySelectorAll('.screen');
+      for (var i = 0; i < screens.length; i++) {
+        screens[i].classList.remove('active');
+      }
+      var nextScreen = document.getElementById(targetId);
+      if (nextScreen) {
+        nextScreen.classList.add('active');
+      }
+      currentScreen = targetId;
+
+      var backBtn = document.getElementById('backToMenuBtn');
+      if (targetId === 'screen-landing' || targetId === 'screen-menu') {
+        backBtn.classList.add('hidden');
+      } else {
+        backBtn.classList.remove('hidden');
+      }
+
+      if (targetId === 'screen-recuerdo') {
+        drawBeeperPortrait();
+      }
+
+      if (targetId === 'screen-flores') {
+        drawBouquetCanvas();
+      }
+
+      if (targetId === 'screen-musica') {
+        noteIndex = 0;
+        startMusicBox();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function rustleBouquet() {
+      var wrapper = document.getElementById('bouquetWrapper');
+      wrapper.classList.remove('bouquet-swaying');
+      void wrapper.offsetWidth;
+      wrapper.classList.add('bouquet-swaying');
+
+      var petalLayer = document.getElementById('petalLayer');
+      var petalColors = ['#ff8e8e', '#ffb7c5', '#b399ff', '#7cb4ef', '#ffe07d', '#93dfab'];
+
+      for (var i = 0; i < 14; i++) {
+        (function () {
+          var petal = document.createElement('span');
+          var color = petalColors[Math.floor(Math.random() * petalColors.length)];
+          var startX = 18 + Math.random() * 64;
+          var startY = 12 + Math.random() * 35;
+          var driftX = (Math.random() - 0.5) * 95;
+
+          petal.style.position = 'absolute';
+          petal.style.left = startX + '%';
+          petal.style.top = startY + '%';
+          petal.style.width = '10px';
+          petal.style.height = '10px';
+          petal.style.backgroundColor = color;
+          petal.style.border = '2px solid #274272';
+          petal.style.transition = 'transform 1.1s steps(6), opacity 1.1s steps(6)';
+          petal.style.opacity = '1';
+
+          petalLayer.appendChild(petal);
+
+          requestAnimationFrame(function () {
+            petal.style.transform = 'translate(' + driftX + 'px, 145px)';
+            petal.style.opacity = '0';
+          });
+
+          setTimeout(function () {
+            if (petal.parentNode) {
+              petal.parentNode.removeChild(petal);
+            }
+          }, 1150);
+        })();
+      }
+    }
+
+    function blowOutCandles() {
+      var flames = document.getElementById('pixelFlames');
+      var smoke = document.getElementById('pixelSmoke');
+      if (flames.classList.contains('hidden')) {
+        return;
+      }
+
+      flames.classList.add('hidden');
+      smoke.classList.remove('hidden');
+      playChimeSound();
+      launchPixelConfetti(75);
+
+      setTimeout(function () {
+        document.getElementById('cakeStepA').classList.add('hidden');
+        var stepB = document.getElementById('letterStepB');
+        stepB.classList.remove('hidden');
+        stepB.classList.add('flex');
+      }, 950);
+    }
+
+    function resetCakeStep() {
+      var stepB = document.getElementById('letterStepB');
+      stepB.classList.add('hidden');
+      stepB.classList.remove('flex');
+
+      document.getElementById('cakeStepA').classList.remove('hidden');
+      document.getElementById('pixelFlames').classList.remove('hidden');
+      document.getElementById('pixelSmoke').classList.add('hidden');
+    }
+
+    function launchPixelConfetti(count) {
+      var total = count || 50;
+      var canvas = document.getElementById('confettiCanvas');
+      var ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      var palette = ['#ff8e8e', '#ffb7c5', '#7cb4ef', '#ffe07d', '#93dfab', '#c3a6ff'];
+      var particles = [];
+      for (var i = 0; i < total; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -16 - Math.random() * 100,
+          size: 8 + Math.floor(Math.random() * 2) * 4,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          vy: 3 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 3.2
+        });
+      }
+
+      var ticks = 0;
+      function stepConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          var px = Math.round(p.x / 2) * 2;
+          var py = Math.round(p.y / 2) * 2;
+          ctx.fillStyle = '#274272';
+          ctx.fillRect(px - 2, py - 2, p.size + 4, p.size + 4);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(px, py, p.size, p.size);
+        }
+        ticks++;
+        if (ticks < 140) {
+          requestAnimationFrame(stepConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      stepConfetti();
+    }
+
+    function initPage() {
+      drawBeeperPortrait();
+      drawBouquetCanvas();
+    }
+
+    window.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>
